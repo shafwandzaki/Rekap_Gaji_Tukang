@@ -20,8 +20,8 @@
     </div>
 
     <!-- Sidebar -->
-    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed md:static top-0 left-0 z-50 w-64 shrink-0 border-r border-white/5 flex flex-col justify-between h-screen bg-[#101012] text-white transition-transform duration-300 ease-in-out md:translate-x-0">
+    <aside :data-open="sidebarOpen"
+       class="fixed md:static top-0 left-0 z-50 w-64 shrink-0 border-r border-white/5 flex flex-col justify-between h-screen bg-[#101012] text-white transition-transform duration-300 ease-in-out -translate-x-full data-[open=true]:translate-x-0 md:translate-x-0">
 
         <div>
             <!-- Logo / Brand -->
