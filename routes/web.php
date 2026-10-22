@@ -23,3 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('rekap/{rekap}/export', [RekapController::class, 'export'])->name('rekap.export');
     Route::resource('rekap', RekapController::class);
 });
+
+Route::get('/maintenance', function () {
+        return view('maintenance');
+    });
