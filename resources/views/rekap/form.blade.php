@@ -14,15 +14,20 @@
         : []));
 
     // Jasa Mandor: ambil dari input lama / database
-    $jasa = collect(old('tambahans', isset($rekap) ? $rekap->tambahans->toArray() : []))
-        ->firstWhere('keterangan', 'Jasa Mandor');
+    $tambahansAwal = array_values(old('tambahans', isset($rekap)
+        ? $rekap->tambahans->map(fn ($t) => [
+            'keterangan' => $t->keterangan,
+            'nominal'    => $t->nominal,
+            'tipe'       => $t->tipe,
+        ])->values()->all()
+        : []));
 
     $awal = [
-        'pekerjas'   => $daftarPekerja,
-        'items'      => $itemsAwal,
-        'jasaMandor' => $jasa['nominal'] ?? '',
-        'mulai'      => old('tanggal_mulai', isset($rekap) ? $rekap->tanggal_mulai->format('Y-m-d') : ''),
-        'selesai'    => old('tanggal_selesai', isset($rekap) ? $rekap->tanggal_selesai->format('Y-m-d') : ''),
+        'pekerjas'  => $daftarPekerja,
+        'items'     => $itemsAwal,
+        'tambahans' => $tambahansAwal,
+        'mulai'     => old('tanggal_mulai', isset($rekap) ? $rekap->tanggal_mulai->format('Y-m-d') : ''),
+        'selesai'   => old('tanggal_selesai', isset($rekap) ? $rekap->tanggal_selesai->format('Y-m-d') : ''),
     ];
 
     // text-base di mobile (16px) supaya iOS tidak auto-zoom saat input difokuskan.
@@ -35,7 +40,7 @@
         return {
             pekerjas: awal.pekerjas,
             items: awal.items,
-            jasaMandor: awal.jasaMandor,
+            tambahans: awal.tambahans,
             mulai: awal.mulai,
             selesai: awal.selesai,
             pilihan: '',   // pekerja yang baru dipilih di dropdown tambah
@@ -51,8 +56,12 @@
             get totalGaji() {
                 return this.items.reduce((s, i) => s + this.totalItem(i), 0);
             },
+            get totalTambahan() {
+                return this.tambahans.reduce(
+                    (s, t) => s + (t.tipe === 'potong' ? -1 : 1) * Math.round(this.angka(t.nominal)), 0);
+            },
             get totalAkhir() {
-                return this.totalGaji + Math.round(this.angka(this.jasaMandor));
+                return this.totalGaji + this.totalTambahan;
             },
             rp(n) {
                 return 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -85,6 +94,12 @@
             },
             hapusPekerja(index) {
                 this.items.splice(index, 1);
+            },
+            tambahBaris() {
+                this.tambahans.push({ keterangan: '', nominal: '', tipe: 'tambah' });
+            },
+            hapusBaris(index) {
+                this.tambahans.splice(index, 1);
             },
         };
     }
@@ -188,31 +203,58 @@
         </template>
     </select>
 
-    {{-- Tambahan: Jasa Mandor (tetap, satu isian) --}}
+    {{-- Tambahan --}}
     <div class="mt-6 rounded-xl border border-white/10 p-3 sm:p-4">
         <p class="mb-3 text-sm">Tambahan <span class="text-xs text-gray-400">(Opsional)</span></p>
 
-        <div class="flex items-center gap-3">
-            <label for="jasa_mandor" class="w-28 shrink-0 text-sm text-gray-300 sm:w-36">Jasa Mandor</label>
-            <input id="jasa_mandor" type="number" min="0" inputmode="numeric" placeholder="0"
-                   x-model="jasaMandor" class="{{ $kelasInput }} sm:max-w-xs">
+        <div class="space-y-3 sm:space-y-2">
+            <template x-for="(t, index) in tambahans" :key="index">
+                <div class="grid grid-cols-[1fr_auto] gap-2 rounded-lg border border-white/5 p-2 sm:flex sm:flex-wrap sm:items-center sm:border-0 sm:p-0">
+                    <input type="text" placeholder="Jasa Mandor" list="saran-tambahan"
+                        :name="`tambahans[${index}][keterangan]`" x-model="t.keterangan"
+                        class="{{ $kelasInput }} col-span-2 sm:w-44">
+
+                    <input type="number" min="0" inputmode="numeric" placeholder="0"
+                        :name="`tambahans[${index}][nominal]`" x-model="t.nominal"
+                        class="{{ $kelasInput }} sm:w-40">
+
+                    <div class="flex gap-2">
+                        <select :name="`tambahans[${index}][tipe]`" x-model="t.tipe"
+                                class="{{ $kelasInput }} sm:w-28">
+                            <option value="tambah">Tambah</option>
+                            <option value="potong">Potong</option>
+                        </select>
+                        <button type="button" @click="hapusBaris(index)"
+                                class="shrink-0 rounded-lg border border-red-500 px-3 text-sm text-red-500 hover:bg-red-500/10"
+                                title="Hapus baris" aria-label="Hapus baris tambahan">
+                            <x-svg-hapus></x-svg-hapus>
+                        </button>
+                    </div>
+                </div>
+            </template>
         </div>
 
-        {{-- Dikirim ke server hanya kalau nominalnya lebih dari 0 --}}
-        <template x-if="angka(jasaMandor) > 0">
-            <div>
-                <input type="hidden" name="tambahans[0][keterangan]" value="Jasa Mandor">
-                <input type="hidden" name="tambahans[0][tipe]" value="tambah">
-                <input type="hidden" name="tambahans[0][nominal]" :value="Math.round(angka(jasaMandor))">
-            </div>
-        </template>
+        <datalist id="saran-tambahan">
+            <option value="Jasa Mandor"></option>
+            <option value="Bonus"></option>
+            <option value="Kasbon"></option>
+        </datalist>
+
+        <button type="button" @click="tambahBaris()" class="mt-3 py-1 text-sm text-blue-400 hover:text-blue-300">
+            + Tambah baris
+        </button>
     </div>
 
     {{-- Total --}}
     <div class="mt-6 flex items-center justify-between gap-3">
         <span class="text-base font-semibold sm:text-lg">Total</span>
-        <span class="text-right text-lg font-semibold break-all" x-text="rp(totalAkhir)"></span>
+        <span class="text-right text-lg font-semibold break-all"
+            :class="totalAkhir < 0 ? 'text-red-400' : ''"
+            x-text="rp(totalAkhir)"></span>
     </div>
+    <p x-show="totalAkhir < 0" class="mt-1 text-right text-sm text-red-400">
+        Total negatif. Periksa nominal potongan.
+    </p>
 
     {{-- Tombol --}}
     <div class="mt-6 flex gap-3 sm:flex-row sm:justify-end">
