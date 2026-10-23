@@ -52,13 +52,16 @@ class PekerjaController extends Controller
     private function validasi(Request $request): array
     {
         $data = $request->validate([
-            'nama'    => ['required', 'string', 'max:20'],
-            'jabatan' => ['required', Rule::in(['Tukang', 'Kenek'])],
+            'nama'        => ['required', 'string', 'max:100'],
+            'jabatan'     => ['required', Rule::in(['Tukang', 'Kenek'])],
+            'gaji_harian' => ['nullable', 'integer', 'min:1', 'max:100000000'],
         ], [
-            'nama.required'    => 'Nama wajib diisi.',
-            'nama.max'         => 'Nama maksimal 20 karakter.',
-            'jabatan.required' => 'Jabatan wajib dipilih.',
-            'jabatan.in'       => 'Jabatan tidak valid.',
+            'nama.required'       => 'Nama wajib diisi.',
+            'nama.max'            => 'Nama maksimal 100 karakter.',
+            'jabatan.required'    => 'Jabatan wajib dipilih.',
+            'jabatan.in'          => 'Jabatan tidak valid.',
+            'gaji_harian.integer' => 'Gaji harian harus berupa angka bulat.',
+            'gaji_harian.min'     => 'Gaji harian minimal 1.',
         ]);
 
         $data['nama'] = trim($data['nama']);

@@ -16,6 +16,7 @@
                 <tr>
                     <th class="px-4 py-3">Nama Pekerja</th>
                     <th class="px-4 py-3">Jabatan</th>
+                    <th class="px-4 py-3">Gaji Harian</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
             </thead>
@@ -24,6 +25,9 @@
                     <tr>
                         <td class="px-4 py-3">{{ $item->nama }}</td>
                         <td class="px-4 py-3 text-gray-400">{{ $item->jabatan }}</td>
+                        <td class="px-4 py-3 text-gray-400">
+                            {{ $item->gaji_harian ? 'Rp ' . number_format($item->gaji_harian, 0, ',', '.') : '-' }}
+                        </td>
                         <td class="px-4 py-3">
                             <div class="flex justify-end gap-2">
                                 <a href="{{ route('pekerja.edit', $item) }}"

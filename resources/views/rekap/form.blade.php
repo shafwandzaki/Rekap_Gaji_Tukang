@@ -2,8 +2,13 @@
     // Data awal untuk Alpine: dari input lama (kalau validasi gagal),
     // dari database (kalau edit), atau kosong (kalau tambah).
     $daftarPekerja = $pekerjas
-        ->map(fn ($p) => ['id' => $p->id, 'nama' => $p->nama, 'jabatan' => $p->jabatan])
-        ->values()->all();
+    ->map(fn ($p) => [
+        'id'          => $p->id,
+        'nama'        => $p->nama,
+        'jabatan'     => $p->jabatan,
+        'gaji_harian' => $p->gaji_harian,
+    ])
+    ->values()->all();
 
     $itemsAwal = array_values(old('items', isset($rekap)
         ? $rekap->items->map(fn ($i) => [
@@ -89,7 +94,12 @@
             // Dipanggil saat pekerja dipilih di dropdown: langsung jadi kartu
             tambahPekerja() {
                 if (!this.pilihan) return;
-                this.items.push({ pekerja_id: this.pilihan, hari: '', gaji_harian: '' });
+                const p = this.cari(this.pilihan);
+                this.items.push({
+                    pekerja_id: this.pilihan,
+                    hari: '',
+                    gaji_harian: p && p.gaji_harian ? p.gaji_harian : '',   // gaji default pekerja
+                });
                 this.pilihan = '';
             },
             hapusPekerja(index) {

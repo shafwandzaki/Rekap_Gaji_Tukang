@@ -36,6 +36,25 @@
             <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
         @enderror
     </div>
+
+    {{-- Gaji harian --}}
+    <div>
+        <label for="gaji_harian" class="mb-1 block text-sm text-gray-300">Gaji Harian (Rp)</label>
+        <input
+            id="gaji_harian"
+            type="number"
+            min="0"
+            inputmode="numeric"
+            name="gaji_harian"
+            placeholder="0"
+            value="{{ old('gaji_harian', $pekerja->gaji_harian ?? '') }}"
+            class="w-full rounded-lg border bg-[#1c1c1e] px-4 py-2.5 text-sm text-white
+                   {{ $errors->has('gaji_harian') ? 'border-red-500/60' : 'border-white/10' }}"
+        >
+        @error('gaji_harian')
+            <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
+        @enderror
+    </div>
 </div>
 
 <div class="mt-8 flex items-center gap-3">
