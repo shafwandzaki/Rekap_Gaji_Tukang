@@ -5,7 +5,7 @@
     ->map(fn ($p) => [
         'id'          => $p->id,
         'nama'        => $p->nama,
-        'jabatan'     => $p->jabatan,
+        'jabatan'     => $p->jabatan->nama ?? '',
         'gaji_harian' => $p->gaji_harian,
     ])
     ->values()->all();

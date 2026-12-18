@@ -24,7 +24,7 @@
                 @forelse ($pekerjas as $item)
                     <tr>
                         <td class="px-4 py-3">{{ $item->nama }}</td>
-                        <td class="px-4 py-3 text-gray-400">{{ $item->jabatan }}</td>
+                        <td class="px-4 py-3 text-gray-400">{{ $item->jabatan->nama ?? '-' }}</td>
                         <td class="px-4 py-3 text-gray-400">
                             {{ $item->gaji_harian ? 'Rp ' . number_format($item->gaji_harian, 0, ',', '.') : '-' }}
                         </td>

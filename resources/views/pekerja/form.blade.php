@@ -20,21 +20,30 @@
     </div>
 
     {{-- Jabatan --}}
+        {{-- Jabatan (dari menu Jabatan) --}}
     <div>
-        <label for="jabatan" class="mb-1 block text-sm text-gray-300">Jabatan</label>
+        <label for="jabatan_id" class="mb-1 block text-sm text-gray-300">Jabatan</label>
         <select
-            id="jabatan"
-            name="jabatan"
+            id="jabatan_id"
+            name="jabatan_id"
             class="w-full rounded-lg border bg-[#1c1c1e] px-4 py-2.5 text-sm text-white
-                   {{ $errors->has('jabatan') ? 'border-red-500/60' : 'border-white/10' }}"
-        >
+                   {{ $errors->has('jabatan_id') ? 'border-red-500/60' : 'border-white/10' }}">
             <option value="">Pilih Jabatan</option>
-            <option value="Tukang" @selected(old('jabatan', $pekerja->jabatan ?? '') === 'Tukang')>Tukang</option>
-            <option value="Kenek" @selected(old('jabatan', $pekerja->jabatan ?? '') === 'Kenek')>Kenek</option>
+            @foreach ($jabatans as $j)
+                <option value="{{ $j->id }}"
+                    @selected((string) old('jabatan_id', $pekerja->jabatan_id ?? '') === (string) $j->id)>
+                    {{ $j->nama }}
+                </option>
+            @endforeach
         </select>
-        @error('jabatan')
+        @error('jabatan_id')
             <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
         @enderror
+        @if ($jabatans->isEmpty())
+            <p class="mt-1 text-xs text-yellow-300">
+                Belum ada jabatan. <a href="{{ route('jabatan.create') }}" class="underline">Tambah jabatan</a> dulu.
+            </p>
+        @endif
     </div>
 
     {{-- Gaji harian --}}
