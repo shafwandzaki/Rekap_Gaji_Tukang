@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jabatan;
 use App\Models\Pekerja;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class PekerjaController extends Controller
 {
     public function index()
     {
-        $pekerjas = Pekerja::orderBy('nama')->get();
+        $pekerjas = Pekerja::with('jabatan')->orderBy('nama')->get();
 
         return view('pekerja.index', compact('pekerjas'));
     }
 
     public function create()
     {
-        return view('pekerja.create');
+        $jabatans = Jabatan::orderBy('nama')->get();
+
+        return view('pekerja.create', compact('jabatans'));
     }
 
     public function store(Request $request)
@@ -30,7 +32,9 @@ class PekerjaController extends Controller
 
     public function edit(Pekerja $pekerja)
     {
-        return view('pekerja.edit', compact('pekerja'));
+        $jabatans = Jabatan::orderBy('nama')->get();
+
+        return view('pekerja.edit', compact('pekerja', 'jabatans'));
     }
 
     public function update(Request $request, Pekerja $pekerja)
@@ -53,13 +57,13 @@ class PekerjaController extends Controller
     {
         $data = $request->validate([
             'nama'        => ['required', 'string', 'max:100'],
-            'jabatan'     => ['required', Rule::in(['Tukang', 'Kenek'])],
+            'jabatan_id'  => ['required', 'exists:jabatans,id'],
             'gaji_harian' => ['nullable', 'integer', 'min:1', 'max:100000000'],
         ], [
             'nama.required'       => 'Nama wajib diisi.',
             'nama.max'            => 'Nama maksimal 100 karakter.',
-            'jabatan.required'    => 'Jabatan wajib dipilih.',
-            'jabatan.in'          => 'Jabatan tidak valid.',
+            'jabatan_id.required' => 'Jabatan wajib dipilih.',
+            'jabatan_id.exists'   => 'Jabatan tidak valid.',
             'gaji_harian.integer' => 'Gaji harian harus berupa angka bulat.',
             'gaji_harian.min'     => 'Gaji harian minimal 1.',
         ]);

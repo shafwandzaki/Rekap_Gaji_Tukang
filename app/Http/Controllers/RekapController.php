@@ -34,7 +34,7 @@ class RekapController extends Controller
     // Form tambah
     public function create()
     {
-        $pekerjas = Pekerja::orderBy('nama')->get();
+        $pekerjas = Pekerja::with('jabatan')->orderBy('nama')->get();
         $proyeks  = Proyek::orderBy('nama')->get();
 
         return view('rekap.create', compact('pekerjas', 'proyeks'));
@@ -70,7 +70,7 @@ class RekapController extends Controller
     {
         $rekap->load('proyek', 'items', 'tambahans');
 
-        $pekerjas = Pekerja::orderBy('nama')->get();
+        $pekerjas = Pekerja::with('jabatan')->orderBy('nama')->get();
         $proyeks  = Proyek::orderBy('nama')->get();
 
         return view('rekap.edit', compact('rekap', 'pekerjas', 'proyeks'));
@@ -171,12 +171,14 @@ class RekapController extends Controller
             $proyek = Proyek::firstOrCreate(['nama' => trim($data['proyek'])]);
 
             // 2. Ambil data pekerja sekaligus (untuk salinan nama + jabatan)
-            $pekerjas = Pekerja::whereIn('id', collect($data['items'])->pluck('pekerja_id'))
+            $pekerjas = Pekerja::with('jabatan')
+                ->whereIn('id', collect($data['items'])->pluck('pekerja_id'))
                 ->get()
                 ->keyBy('id');
 
             // 3. Simpan rekap (baru atau yang sudah ada)
             $rekap->fill([
+                'jabatan'         => $pekerja->jabatan->nama ?? '-',
                 'proyek_id'       => $proyek->id,
                 'tanggal_mulai'   => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
