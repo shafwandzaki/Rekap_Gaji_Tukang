@@ -199,7 +199,7 @@ class RekapController extends Controller
                 $rekap->items()->create([
                     'pekerja_id'  => $pekerja->id,
                     'nama'        => $pekerja->nama,
-                    'jabatan'     => $pekerja->jabatan,
+                    'jabatan'     => $pekerja->jabatan->nama ?? '-',
                     'hari'        => $baris['hari'],
                     'gaji_harian' => $baris['gaji_harian'],
                     'total'       => $total,
