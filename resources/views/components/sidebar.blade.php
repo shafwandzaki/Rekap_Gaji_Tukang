@@ -37,6 +37,11 @@
                     Dashboard
                 </a>
 
+                <a href="{{ route('jabatan.index') }}"
+                    class="block px-4 py-2.5 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('jabatan.*') ? 'bg-[#31333a] text-white font-medium' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
+                    Jabatan
+                </a>
+
                 <a href="{{ route('pekerja.index') }}"
                    class="block px-4 py-2.5 rounded-lg transition-all duration-200 text-sm {{ Route::currentRouteName() === 'pekerja.index' ? 'bg-[#31333a] text-white font-medium' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
                     Pekerja
