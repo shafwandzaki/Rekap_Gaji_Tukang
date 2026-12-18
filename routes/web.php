@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\PekerjaController;
 use App\Http\Controllers\RekapController;
 use Illuminate\Support\Facades\Route;
@@ -18,8 +19,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [LoginController::class, 'keluar'])->name('logout');
 
+    Route::resource('jabatan', JabatanController::class)->except('show');
     Route::resource('pekerja', PekerjaController::class);
-    
     Route::get('rekap/{rekap}/export', [RekapController::class, 'export'])->name('rekap.export');
     Route::resource('rekap', RekapController::class);
 });
